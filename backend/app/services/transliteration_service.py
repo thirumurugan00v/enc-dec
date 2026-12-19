@@ -8,13 +8,26 @@ from __future__ import annotations
 import logging
 import time
 
-import torch
+import numpy as np
 
-from app.models import beam_search_decode, create_causal_mask, decode_with_attention, greedy_decode
+from app.models import (
+    numpy_beam_search_decode,
+    numpy_decode_with_attention,
+    numpy_greedy_decode,
+)
 from app.schemas.transliteration import AttentionResponse, DecodingMethod, TransliterateResponse
 from app.services.language_registry import get_language_spec, resolve_language_code
 from app.services.model_registry import LoadedModelBundle, ModelRegistry
 from app.utils.text import nfc_normalize, split_transliteration_segments
+
+try:
+    import torch
+    from app.models import beam_search_decode, create_causal_mask, decode_with_attention, greedy_decode
+
+    TORCH_AVAILABLE = True
+except ImportError:
+    torch = None  # type: ignore[assignment]
+    TORCH_AVAILABLE = False
 
 logger = logging.getLogger(__name__)
 
@@ -191,37 +204,60 @@ class TransliterationService:
             for i in word_indices
         ]
         max_src_len = max(len(seq) for seq in encoded_words)
-        src_tensor = torch.full(
-            (len(encoded_words), max_src_len),
-            fill_value=tokenizer.pad_id,
-            dtype=torch.long,
-            device=bundle.device,
-        )
-        for row_idx, seq in enumerate(encoded_words):
-            src_tensor[row_idx, : len(seq)] = torch.tensor(seq, dtype=torch.long)
-
-        # Decode with the real PyTorch model using torch.inference_mode() internally
-        if decoding_method == "greedy":
-            pred_ids_batch = greedy_decode(
-                model=bundle.model,
-                src=src_tensor,
-                src_pad_id=tokenizer.pad_id,
-                sos_id=start_sos_id,
-                eos_id=tokenizer.eos_id,
-                max_len=max_len,
-                device=bundle.device,
-            )
+        if bundle.backend == "numpy" or not TORCH_AVAILABLE:
+            src_arr = np.full((len(encoded_words), max_src_len), fill_value=tokenizer.pad_id, dtype=np.int64)
+            for row_idx, seq in enumerate(encoded_words):
+                src_arr[row_idx, : len(seq)] = seq
+            if decoding_method == "greedy":
+                pred_ids_batch = numpy_greedy_decode(
+                    model=bundle.model,
+                    src_batch=src_arr,
+                    src_pad_id=tokenizer.pad_id,
+                    sos_id=start_sos_id,
+                    eos_id=tokenizer.eos_id,
+                    max_len=max_len,
+                )
+            else:
+                pred_ids_batch = numpy_beam_search_decode(
+                    model=bundle.model,
+                    src_batch=src_arr,
+                    src_pad_id=tokenizer.pad_id,
+                    sos_id=start_sos_id,
+                    eos_id=tokenizer.eos_id,
+                    max_len=max_len,
+                    beam_size=beam_size,
+                )
         else:
-            pred_ids_batch = beam_search_decode(
-                model=bundle.model,
-                src=src_tensor,
-                src_pad_id=tokenizer.pad_id,
-                sos_id=start_sos_id,
-                eos_id=tokenizer.eos_id,
-                max_len=max_len,
-                beam_size=beam_size,
+            src_tensor = torch.full(
+                (len(encoded_words), max_src_len),
+                fill_value=tokenizer.pad_id,
+                dtype=torch.long,
                 device=bundle.device,
             )
+            for row_idx, seq in enumerate(encoded_words):
+                src_tensor[row_idx, : len(seq)] = torch.tensor(seq, dtype=torch.long)
+
+            if decoding_method == "greedy":
+                pred_ids_batch = greedy_decode(
+                    model=bundle.model,
+                    src=src_tensor,
+                    src_pad_id=tokenizer.pad_id,
+                    sos_id=start_sos_id,
+                    eos_id=tokenizer.eos_id,
+                    max_len=max_len,
+                    device=bundle.device,
+                )
+            else:
+                pred_ids_batch = beam_search_decode(
+                    model=bundle.model,
+                    src=src_tensor,
+                    src_pad_id=tokenizer.pad_id,
+                    sos_id=start_sos_id,
+                    eos_id=tokenizer.eos_id,
+                    max_len=max_len,
+                    beam_size=beam_size,
+                    device=bundle.device,
+                )
 
         reconstructed: list[str] = [seg_text for seg_text, _ in segments]
         for seg_idx, pred_ids in zip(word_indices, pred_ids_batch):
@@ -254,29 +290,41 @@ class TransliterationService:
         src_ids = tokenizer.encode_source(
             cleaned, max_len=config.max_seq_len, add_sos=True, add_eos=True, lang_code=use_lang
         )
-        src_tensor = torch.tensor([src_ids], dtype=torch.long, device=bundle.device)
-
-        generated_ids, attns = decode_with_attention(
-            model=bundle.model,
-            src=src_tensor,
-            src_pad_id=tokenizer.pad_id,
-            sos_id=start_sos_id,
-            eos_id=tokenizer.eos_id,
-            max_len=config.max_seq_len,
-            device=bundle.device,
-        )
+        if bundle.backend == "numpy" or not TORCH_AVAILABLE:
+            generated_ids, attns = numpy_decode_with_attention(
+                model=bundle.model,
+                src_single=np.asarray([src_ids], dtype=np.int64),
+                src_pad_id=tokenizer.pad_id,
+                sos_id=start_sos_id,
+                eos_id=tokenizer.eos_id,
+                max_len=config.max_seq_len,
+            )
+            tgt_in_ids = generated_ids[:-1] if len(generated_ids) > 1 else generated_ids
+            causal = np.tril(np.ones((len(tgt_in_ids), len(tgt_in_ids)), dtype=np.int64)).tolist()
+            pe_dims = min(config.d_model, 16)
+            pe_slice = bundle.model.pos_encoding.pe[0, : len(src_ids), :pe_dims].tolist()
+        else:
+            src_tensor = torch.tensor([src_ids], dtype=torch.long, device=bundle.device)
+            generated_ids, attns = decode_with_attention(
+                model=bundle.model,
+                src=src_tensor,
+                src_pad_id=tokenizer.pad_id,
+                sos_id=start_sos_id,
+                eos_id=tokenizer.eos_id,
+                max_len=config.max_seq_len,
+                device=bundle.device,
+            )
+            tgt_in_ids = generated_ids[:-1] if len(generated_ids) > 1 else generated_ids
+            causal = create_causal_mask(len(tgt_in_ids))[0, 0].to(torch.int64).tolist()
+            pe_dims = min(config.d_model, 16)
+            pe_slice = bundle.model.pos_encoding.pe[0, : len(src_ids), :pe_dims].cpu().tolist()
         elapsed_ms = (time.perf_counter_ns() - start_ns) / 1_000_000.0
 
         transliterated = tokenizer.decode_target(generated_ids, strip_special=True)
         src_tokens = [tokenizer.src_id_to_char.get(int(i), "<unk>") for i in src_ids]
-        tgt_in_ids = generated_ids[:-1] if len(generated_ids) > 1 else generated_ids
         tgt_tokens = [tokenizer.tgt_id_to_char.get(int(i), "<unk>") for i in tgt_in_ids]
 
-        causal = create_causal_mask(len(tgt_in_ids))[0, 0].to(torch.int64).tolist()
-        pe_dims = min(config.d_model, 16)
-        pe_slice = bundle.model.pos_encoding.pe[0, : len(src_ids), :pe_dims].cpu().tolist()
-
-        def round_4d(tensors: list[torch.Tensor]) -> list[list[list[list[float]]]]:
+        def round_4d(tensors: list[Any]) -> list[list[list[list[float]]]]:
             return [
                 [
                     [[round(float(v), 5) for v in row] for row in head.tolist()]

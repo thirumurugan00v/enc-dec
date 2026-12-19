@@ -52,7 +52,17 @@ class Settings(BaseSettings):
     @property
     def resolved_models_dir(self) -> Path:
         p = Path(self.models_dir)
-        return p if p.is_absolute() else PROJECT_ROOT / p
+        if p.is_absolute():
+            return p
+        root_candidate = PROJECT_ROOT / p
+        if (root_candidate / "multilingual_transformer.pt").is_file() or (
+            root_candidate / "tamil_transformer.pt"
+        ).is_file():
+            return root_candidate
+        backend_candidate = Path(__file__).resolve().parents[2] / p
+        if backend_candidate.is_dir():
+            return backend_candidate
+        return root_candidate
 
     @property
     def resolved_datasets_dir(self) -> Path:

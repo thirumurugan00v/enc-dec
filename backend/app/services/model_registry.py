@@ -12,44 +12,54 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import torch
-
 from app.models import (
     CharacterTokenizer,
-    EncoderDecoderTransformer,
     ModelConfig,
-    load_model_checkpoint,
+    load_numpy_checkpoint,
     validate_manifest,
 )
+
+try:
+    import torch
+    from app.models import load_model_checkpoint
+
+    TORCH_AVAILABLE = True
+except ImportError:
+    torch = None  # type: ignore[assignment]
+    load_model_checkpoint = None  # type: ignore[assignment]
+    TORCH_AVAILABLE = False
 
 logger = logging.getLogger(__name__)
 
 
-def resolve_device(preferred: str = "auto") -> torch.device:
-    """Select CUDA or CPU device safely."""
+def resolve_device(preferred: str = "auto") -> str:
+    """Select CUDA or CPU device safely (pure CPU string when PyTorch absent)."""
+    if not TORCH_AVAILABLE:
+        return "cpu"
     choice = preferred.strip().lower()
     if choice == "auto":
-        return torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        return "cuda" if torch.cuda.is_available() else "cpu"
     if choice == "cuda":
         if torch.cuda.is_available():
-            return torch.device("cuda")
+            return "cuda"
         logger.warning("CUDA requested but not available; falling back to CPU.")
-        return torch.device("cpu")
+        return "cpu"
     if choice == "cpu":
-        return torch.device("cpu")
+        return "cpu"
     raise ValueError(f"Unsupported MODEL_DEVICE value: {preferred!r}. Use 'auto', 'cpu', or 'cuda'.")
 
 
 @dataclass
 class LoadedModelBundle:
     language: str
-    model: EncoderDecoderTransformer
+    model: Any
     tokenizer: CharacterTokenizer
     config: ModelConfig
-    device: torch.device
+    device: Any
     total_parameters: int
     trainable_parameters: int
     artifacts_dir: Path
+    backend: str = "pytorch"
     manifest: dict[str, Any] | None = None
     evaluation: dict[str, Any] | None = None
     training_history: dict[str, Any] | None = None
@@ -82,7 +92,8 @@ class ModelRegistry:
         self._multilingual_loaded = False
 
         multi_model_path = self.models_dir / "multilingual_transformer.pt"
-        if multi_model_path.is_file():
+        multi_npz_path = self.models_dir / "multilingual_weights.npz"
+        if multi_model_path.is_file() or multi_npz_path.is_file():
             loaded_multi = self._load_multilingual_model()
             if loaded_multi:
                 return
@@ -90,6 +101,7 @@ class ModelRegistry:
 
     def _load_multilingual_model(self) -> bool:
         model_path = self.models_dir / "multilingual_transformer.pt"
+        npz_path = self.models_dir / "multilingual_weights.npz"
         vocab_path = self.models_dir / "vocab.json"
         config_path = self.models_dir / "model_config.json"
         langs_path = self.models_dir / "languages.json"
@@ -97,9 +109,10 @@ class ModelRegistry:
         history_path = self.models_dir / "training_history.json"
         manifest_path = self.models_dir / "model_manifest.json"
 
-        missing = [
-            p.name for p in (model_path, vocab_path, config_path) if not p.is_file()
-        ]
+        weights_present = (TORCH_AVAILABLE and model_path.is_file()) or npz_path.is_file()
+        missing = [p.name for p in (vocab_path, config_path) if not p.is_file()]
+        if not weights_present:
+            missing.insert(0, "multilingual_transformer.pt" if TORCH_AVAILABLE else "multilingual_weights.npz")
         if missing:
             self._missing_artifacts["ta"] = missing
             self._load_errors["ta"] = (
@@ -129,6 +142,9 @@ class ModelRegistry:
                 for name, entry in manifest.get("artifacts", {}).items():
                     artifact_path = self.models_dir / name
                     if not artifact_path.is_file():
+                        # Allow lean serverless bundle to omit .pt when verified .npz is present
+                        if name == "multilingual_transformer.pt" and not TORCH_AVAILABLE and npz_path.is_file():
+                            continue
                         raise ValueError(f"model_manifest.json references missing artifact '{name}'.")
                     expected_sha = entry.get("sha256")
                     if expected_sha and compute_sha256(artifact_path) != expected_sha:
@@ -140,7 +156,13 @@ class ModelRegistry:
             else:
                 operational_langs = list(tokenizer.languages) or ["ta"]
 
-            model = load_model_checkpoint(model_path, config=config, device=self.device)
+            if TORCH_AVAILABLE and model_path.is_file():
+                model = load_model_checkpoint(model_path, config=config, device=self.device)
+                backend_name = "pytorch"
+            else:
+                model = load_numpy_checkpoint(npz_path, config=config)
+                backend_name = "numpy"
+
             evaluation = self._read_optional_json(eval_path)
             training_history = self._read_optional_json(history_path)
             total_params = model.count_parameters(trainable_only=False)
@@ -156,6 +178,7 @@ class ModelRegistry:
                     total_parameters=total_params,
                     trainable_parameters=trainable_params,
                     artifacts_dir=self.models_dir,
+                    backend=backend_name,
                     manifest=manifest,
                     evaluation=evaluation,
                     training_history=training_history,
@@ -163,8 +186,9 @@ class ModelRegistry:
 
             self._multilingual_loaded = True
             logger.info(
-                "Loaded multilingual Transformer (%s params) on device=%s for languages=%s.",
+                "Loaded multilingual Transformer (%s params, backend=%s) on device=%s for languages=%s.",
                 f"{total_params:,}",
+                backend_name,
                 self.device,
                 operational_langs,
             )

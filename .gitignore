@@ -32,8 +32,9 @@ datasets/raw/*
 !datasets/raw/.gitkeep
 datasets/processed/*
 !datasets/processed/.gitkeep
-models/*
-!models/.gitkeep
+/models/*
+!/models/.gitkeep
+/backend/models/
 *.pt
 *.pth
 *.ckpt
@@ -56,3 +57,5 @@ training/checkpoints/
 *.tsbuildinfo
 frontend/vite.config.js
 frontend/vite.config.d.ts
+
+.vercel
