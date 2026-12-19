@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+.gradient-text {
+  @apply bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 bg-clip-text text-transparent;
+}
+
+.surface-card {
+  @apply rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900/80;
+}

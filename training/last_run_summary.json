@@ -1,0 +1,480 @@
+{
+  "hardware": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.3",
+    "cpu_processor": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
+    "cpu_cores": 12,
+    "disk_free_gb": 5.97,
+    "disk_total_gb": 464.73,
+    "torch_version": "2.16.0+cpu",
+    "cuda_available": false,
+    "gpu_name": null,
+    "gpu_vram_gb": null,
+    "device": "cpu",
+    "ram_total_gb": 15.92,
+    "ram_free_gb": 5.86
+  },
+  "config": {
+    "d_model": 128,
+    "n_heads": 4,
+    "num_encoder_layers": 3,
+    "num_decoder_layers": 3,
+    "d_ff": 512,
+    "dropout": 0.1,
+    "max_seq_len": 64,
+    "batch_size": 128,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "grad_clip": 1.0,
+    "label_smoothing": 0.05,
+    "num_epochs": 10,
+    "early_stop_patience": 4,
+    "max_train_per_lang": 15000,
+    "max_valid_per_lang": 800,
+    "max_test_per_lang": 800,
+    "eval_samples_per_lang": 150,
+    "num_workers": 0,
+    "use_amp": false,
+    "seed": 42,
+    "device": "cpu",
+    "model_version": "2.0.0-multilingual",
+    "keep_raw_zips": false
+  },
+  "evaluation": {
+    "num_samples": 1350,
+    "cer": 0.141774,
+    "word_accuracy": 0.357778,
+    "exact_match_accuracy": 0.357778,
+    "total_edit_distance": 1870,
+    "total_reference_chars": 13190,
+    "correct_words": 483,
+    "total_reference_words": 1350,
+    "exact_matches": 483,
+    "avg_inference_time_ms": 4.705,
+    "decoding_method": "greedy",
+    "dataset_split": "test",
+    "per_language": {
+      "bn": {
+        "num_samples": 150,
+        "cer": 0.175955,
+        "word_accuracy": 0.3,
+        "exact_match_accuracy": 0.3,
+        "total_edit_distance": 221,
+        "total_reference_chars": 1256,
+        "correct_words": 45,
+        "total_reference_words": 150,
+        "exact_matches": 45,
+        "avg_inference_time_ms": 3.4694,
+        "name": "Bengali",
+        "sample_predictions": [
+          {
+            "input": "snehardr",
+            "reference": "স্নেহার্দ্র",
+            "prediction": "স্নেহার্ড্র"
+          },
+          {
+            "input": "atishth",
+            "reference": "অতিষ্ঠ",
+            "prediction": "অতিষ্ঠ"
+          },
+          {
+            "input": "praaneeguloke",
+            "reference": "প্রাণীগুলোকে",
+            "prediction": "প্রানীগুলোকে"
+          },
+          {
+            "input": "klabonir",
+            "reference": "ক্লবোনির",
+            "prediction": "ক্লাবনীর"
+          },
+          {
+            "input": "chhaikhul",
+            "reference": "ছাইখুল",
+            "prediction": "ছাইখুল"
+          }
+        ]
+      },
+      "gu": {
+        "num_samples": 150,
+        "cer": 0.142857,
+        "word_accuracy": 0.4,
+        "exact_match_accuracy": 0.4,
+        "total_edit_distance": 186,
+        "total_reference_chars": 1302,
+        "correct_words": 60,
+        "total_reference_words": 150,
+        "exact_matches": 60,
+        "avg_inference_time_ms": 2.8815,
+        "name": "Gujarati",
+        "sample_predictions": [
+          {
+            "input": "bhattagam",
+            "reference": "ભટ્ટગામ",
+            "prediction": "ભત્તગમ"
+          },
+          {
+            "input": "leadersmanthee",
+            "reference": "લીડર્સમાંથી",
+            "prediction": "લેડર્સમાંથી"
+          },
+          {
+            "input": "vyaktilakshi",
+            "reference": "વ્યક્તિલક્ષી",
+            "prediction": "વ્યક્તિલક્ષી"
+          },
+          {
+            "input": "puchhyum",
+            "reference": "પુછ્યું",
+            "prediction": "પુછ્યું"
+          },
+          {
+            "input": "deywagadhabaariyaamaanthee",
+            "reference": "દેવગઢબારિયામાંથી",
+            "prediction": "દેવગધાબારીયામાં"
+          }
+        ]
+      },
+      "hi": {
+        "num_samples": 150,
+        "cer": 0.189775,
+        "word_accuracy": 0.28,
+        "exact_match_accuracy": 0.28,
+        "total_edit_distance": 245,
+        "total_reference_chars": 1291,
+        "correct_words": 42,
+        "total_reference_words": 150,
+        "exact_matches": 42,
+        "avg_inference_time_ms": 2.836,
+        "name": "Hindi",
+        "sample_predictions": [
+          {
+            "input": "zilaadhikaaree",
+            "reference": "ज़िलाधिकारी",
+            "prediction": "जिलाधिकारी"
+          },
+          {
+            "input": "phwcs",
+            "reference": "पीएचडब्ल्यूसीएस",
+            "prediction": "फ्वक्स"
+          },
+          {
+            "input": "mukabaale",
+            "reference": "मुकबाले",
+            "prediction": "मुकबाले"
+          },
+          {
+            "input": "kshatriyadi",
+            "reference": "क्षत्रियादि",
+            "prediction": "क्षत्रियादी"
+          },
+          {
+            "input": "eksisatens",
+            "reference": "एक्सिसटेंस",
+            "prediction": "एक्सिसेटेंस"
+          }
+        ]
+      },
+      "kn": {
+        "num_samples": 150,
+        "cer": 0.080022,
+        "word_accuracy": 0.426667,
+        "exact_match_accuracy": 0.426667,
+        "total_edit_distance": 143,
+        "total_reference_chars": 1787,
+        "correct_words": 64,
+        "total_reference_words": 150,
+        "exact_matches": 64,
+        "avg_inference_time_ms": 4.5133,
+        "name": "Kannada",
+        "sample_predictions": [
+          {
+            "input": "maanasagangotriyannu",
+            "reference": "ಮಾನಸಗಂಗೋತ್ರಿಯನ್ನು",
+            "prediction": "ಮಾನಸಗಂಗೊತ್ರಿಯನ್ನು"
+          },
+          {
+            "input": "udyogavakasha",
+            "reference": "ಉದ್ಯೋಗಾವಕಾಶ",
+            "prediction": "ಉದ್ಯೋಗವಕಾಶ"
+          },
+          {
+            "input": "wyaktawada",
+            "reference": "ವ್ಯಕ್ತವಾದ",
+            "prediction": "ವ್ಯಕ್ತವಾದ"
+          },
+          {
+            "input": "shastraastra",
+            "reference": "ಶಸ್ತ್ರಾಸ್ತ್ರ",
+            "prediction": "ಶಸ್ತ್ರಾಸ್ತ್ರ"
+          },
+          {
+            "input": "aryakeyalli",
+            "reference": "ಆರೈಕೆಯಲ್ಲಿ",
+            "prediction": "ಅರ್ಯಕೆಯಲ್ಲಿ"
+          }
+        ]
+      },
+      "ml": {
+        "num_samples": 150,
+        "cer": 0.14832,
+        "word_accuracy": 0.313333,
+        "exact_match_accuracy": 0.313333,
+        "total_edit_distance": 287,
+        "total_reference_chars": 1935,
+        "correct_words": 47,
+        "total_reference_words": 150,
+        "exact_matches": 47,
+        "avg_inference_time_ms": 15.3879,
+        "name": "Malayalam",
+        "sample_predictions": [
+          {
+            "input": "unclennod",
+            "reference": "അങ്കിളെന്നോട്",
+            "prediction": "യുൻക്ലെന്നോഡ്"
+          },
+          {
+            "input": "divasangalilaayi",
+            "reference": "ദിവസങ്ങളിലായി",
+            "prediction": "ദിവസങ്ങളിലായി"
+          },
+          {
+            "input": "mallikathuni",
+            "reference": "മല്ലികത്തുണി",
+            "prediction": "മല്ലികത്തുനി"
+          },
+          {
+            "input": "shekharichhirikkunna",
+            "reference": "ശേഖരിച്ചിരിക്കുന്ന",
+            "prediction": "ശേഖരിച്ചിരിക്കുന്ന"
+          },
+          {
+            "input": "karanju",
+            "reference": "കരഞ്ഞു",
+            "prediction": "കരഞ്ഞു"
+          }
+        ]
+      },
+      "mr": {
+        "num_samples": 150,
+        "cer": 0.162483,
+        "word_accuracy": 0.313333,
+        "exact_match_accuracy": 0.313333,
+        "total_edit_distance": 233,
+        "total_reference_chars": 1434,
+        "correct_words": 47,
+        "total_reference_words": 150,
+        "exact_matches": 47,
+        "avg_inference_time_ms": 3.5059,
+        "name": "Marathi",
+        "sample_predictions": [
+          {
+            "input": "rashtravadeemadhye",
+            "reference": "राष्ट्रवादीमध्ये",
+            "prediction": "राष्ट्रवादीमध्ये"
+          },
+          {
+            "input": "tyachyasobatchee",
+            "reference": "त्याच्यासोबतची",
+            "prediction": "त्याच्यासोबतची"
+          },
+          {
+            "input": "navejune",
+            "reference": "नवेजुने",
+            "prediction": "नवेजूने"
+          },
+          {
+            "input": "varak",
+            "reference": "वारक",
+            "prediction": "वरक"
+          },
+          {
+            "input": "netyaanmadhye",
+            "reference": "नेत्यांमध्ये",
+            "prediction": "नेत्यांमध्ये"
+          }
+        ]
+      },
+      "pa": {
+        "num_samples": 150,
+        "cer": 0.249294,
+        "word_accuracy": 0.22,
+        "exact_match_accuracy": 0.22,
+        "total_edit_distance": 265,
+        "total_reference_chars": 1063,
+        "correct_words": 33,
+        "total_reference_words": 150,
+        "exact_matches": 33,
+        "avg_inference_time_ms": 2.6399,
+        "name": "Punjabi",
+        "sample_predictions": [
+          {
+            "input": "praneean",
+            "reference": "ਪਰਾਣੀਆਂ",
+            "prediction": "ਪ੍ਰਾਨੀਆਂ"
+          },
+          {
+            "input": "messleeleeya",
+            "reference": "ਮੈਸਲੀਲੀਆ",
+            "prediction": "ਮੈਸਲੀਲੀਆ"
+          },
+          {
+            "input": "baakmal",
+            "reference": "ਬਾਕਮਾਲ",
+            "prediction": "ਬਾਕਮਲ"
+          },
+          {
+            "input": "saahmniyo",
+            "reference": "ਸਾਹਮਣਿਓਂ",
+            "prediction": "ਸਾਹਮਨੀਓ"
+          },
+          {
+            "input": "dabadeehkhana",
+            "reference": "ਦਬੜ੍ਹੀਖਾਨਾ",
+            "prediction": "ਦਬਦੀਹਾਨਾ"
+          }
+        ]
+      },
+      "ta": {
+        "num_samples": 150,
+        "cer": 0.095119,
+        "word_accuracy": 0.413333,
+        "exact_match_accuracy": 0.413333,
+        "total_edit_distance": 152,
+        "total_reference_chars": 1598,
+        "correct_words": 62,
+        "total_reference_words": 150,
+        "exact_matches": 62,
+        "avg_inference_time_ms": 3.7818,
+        "name": "Tamil",
+        "sample_predictions": [
+          {
+            "input": "vaikkappattuiruntha",
+            "reference": "வைக்கப்பட்டுஇருந்த",
+            "prediction": "வைக்கப்பட்டுருந்த"
+          },
+          {
+            "input": "therinjavangalum",
+            "reference": "தெரிஞ்சவங்களும்",
+            "prediction": "தெரிஞ்சவங்களும்"
+          },
+          {
+            "input": "sernthukondavargal",
+            "reference": "சேர்ந்துகொண்டவர்கள்",
+            "prediction": "செர்ந்துகொண்டவர்கள்"
+          },
+          {
+            "input": "vaetpu",
+            "reference": "வேட்பு",
+            "prediction": "வேட்பு"
+          },
+          {
+            "input": "avanaal",
+            "reference": "அவனால்",
+            "prediction": "அவனால்"
+          }
+        ]
+      },
+      "te": {
+        "num_samples": 150,
+        "cer": 0.090551,
+        "word_accuracy": 0.553333,
+        "exact_match_accuracy": 0.553333,
+        "total_edit_distance": 138,
+        "total_reference_chars": 1524,
+        "correct_words": 83,
+        "total_reference_words": 150,
+        "exact_matches": 83,
+        "avg_inference_time_ms": 3.3295,
+        "name": "Telugu",
+        "sample_predictions": [
+          {
+            "input": "choosukolekapotunnaaru",
+            "reference": "చూసుకోలేకపోతున్నారు",
+            "prediction": "చూసుకోలేకపోటున్నారు"
+          },
+          {
+            "input": "vidhulloki",
+            "reference": "విధుల్లోకి",
+            "prediction": "విధుల్లోకి"
+          },
+          {
+            "input": "penchukunnatlugaa",
+            "reference": "పెంచుకున్నట్లుగా",
+            "prediction": "పెంచుకున్నట్లుగా"
+          },
+          {
+            "input": "ysr",
+            "reference": "వైయస్సార్",
+            "prediction": "ఎస్ర్"
+          },
+          {
+            "input": "undavani",
+            "reference": "ఉండవని",
+            "prediction": "ఉండవని"
+          }
+        ]
+      }
+    },
+    "training_info": {
+      "hardware": "cpu",
+      "cpu_cores": 12,
+      "total_train_items": 72000,
+      "total_valid_items": 5400,
+      "max_train_per_lang": 15000,
+      "epochs_completed": 10,
+      "best_val_loss": 0.810413,
+      "total_train_seconds": 1773.23,
+      "batch_size": 128,
+      "learning_rate": 0.001,
+      "languages": [
+        "bn",
+        "gu",
+        "hi",
+        "kn",
+        "ml",
+        "mr",
+        "pa",
+        "ta",
+        "te"
+      ]
+    }
+  },
+  "smoke_results": {
+    "bn": {
+      "input": "nomoskar",
+      "output": "নমস্কার"
+    },
+    "gu": {
+      "input": "namaste",
+      "output": "નમસ્તે"
+    },
+    "hi": {
+      "input": "namaste",
+      "output": "नमस्ते"
+    },
+    "kn": {
+      "input": "namaskara",
+      "output": "ನಮಸ್ಕರ"
+    },
+    "ml": {
+      "input": "namaskaram",
+      "output": "നമസ്കരം"
+    },
+    "mr": {
+      "input": "namaskar",
+      "output": "नामस्कर"
+    },
+    "pa": {
+      "input": "sat",
+      "output": "ਸਤ"
+    },
+    "ta": {
+      "input": "vanakkam",
+      "output": "வனக்கம்"
+    },
+    "te": {
+      "input": "namaskaram",
+      "output": "నమస్కరం"
+    }
+  }
+}

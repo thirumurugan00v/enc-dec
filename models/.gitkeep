@@ -1,0 +1,8 @@
+# TranslitAI model artifacts directory.
+# Place trained artifacts exported from Google Colab here:
+#   - tamil_transformer.pt
+#   - vocab.json
+#   - model_config.json
+#   - evaluation.json
+#   - training_history.json (optional)
+# Do NOT commit large model checkpoints to GitHub.
